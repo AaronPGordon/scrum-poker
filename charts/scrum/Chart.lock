@@ -1,0 +1,6 @@
+dependencies:
+- name: acthelperlibrary
+  repository: s3://helm.prod.act/charts/
+  version: 1.0.9
+digest: sha256:9763e09e10f69b3b698252361ab6e8bbd1bd1c197068950e0ec04c31203b8ab7
+generated: "2025-08-26T17:12:01.134231-04:00"

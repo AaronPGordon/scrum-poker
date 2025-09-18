@@ -1,0 +1,12 @@
+apiVersion: v2
+name: scrum
+description: A Helm chart for Resource Rooster
+
+type: application
+version: 0.1.1
+appVersion: "1.16.0"
+
+dependencies:
+- name: acthelperlibrary
+  version: 1.0.9
+  repository: s3://helm.prod.act/charts/

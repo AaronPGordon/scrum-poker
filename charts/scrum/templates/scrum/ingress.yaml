@@ -1,0 +1,1 @@
+{{- include "actHelperLibrary.ingressBuilder" . | nindent 0 }}

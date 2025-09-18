@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name | quote }}
+  labels:
+    {{- include "actHelperLibrary.commonLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: {{ .Values.name | quote }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.name | quote }}
+        eks_profile: fargate
+    spec:
+      initContainers:
+        - name: db-setup
+          image: {{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}
+          command: ["bash", "/opt/scrum/docker/build/entrypoint.sh", "db-init"]
+          envFrom:
+          - configMapRef:
+              name: {{ .Values.name | quote }}
+      containers:
+        - name: {{ .Values.name | quote }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          command: ['bash','/opt/scrum/docker/build/entrypoint.sh', 'rails']
+          ports:
+          - containerPort: {{ .Values.port | int }}
+          envFrom:
+          - configMapRef:
+              name:  {{ .Values.name }}
+          env: {{ include "scrum.envValues" . | indent 12 }}
+          volumeMounts:
+            - name: certificate
+              mountPath: "/tls"
+              readOnly: true
+          livenessProbe:
+            httpGet:
+              path: /healthcheck
+              port: {{ .Values.port | int }}
+              scheme: HTTPS
+          startupProbe:
+            httpGet:
+              path: /healthcheck
+              port: {{ .Values.port | int }}
+              scheme: HTTPS
+            failureThreshold: 10
+            periodSeconds: 10
+          resources:
+            requests:
+              memory: {{ .Values.resources.requests.memory | quote }}
+              cpu: {{ .Values.resources.requests.cpu | quote }}
+            limits:
+              memory: {{ .Values.resources.limits.memory | quote }}
+              cpu: {{ .Values.resources.limits.cpu | quote }}
+      volumes:
+        - name: certificate
+          secret:
+            secretName: wildcard-cert
+      restartPolicy: Always

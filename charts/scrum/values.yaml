@@ -1,0 +1,56 @@
+# The Resource Rooster Service chart values to be filled in for a deployment.
+global:
+  # What domain to use at the end of the URLS. eg dev.activatecare.com
+  domain:
+  # prodStar for dev-test, staging, or production. A 4 character max short name for your deployment. This is used in the URL creations.
+  deploymentName:
+  # development, staging, or production
+  environment: development
+  # AWS Document DB connection information.
+  document_db:
+    cluster:
+    user:
+    password:
+  # The AWS Certificate to be used as a termination for the Load Balancer created in AWS Kube.
+  cert:
+    arn:
+
+name: scrum
+
+# ECR Image Definition.
+image:
+  repository: 214553178060.dkr.ecr.us-east-1.amazonaws.com/scrum
+  pullPolicy: IfNotPresent
+  tag: 'dev_test'
+# What type of service we want deployed. (Should almost always be ClusterIP.)
+service:
+  type: ClusterIP
+
+port: 443
+# Whether or not we want the service to use TLS/HTTPS.
+use_tls: true
+
+# The resource request and limits the tier service uses.
+resources:
+  requests:
+    cpu: '500m'
+    memory: '512Mi'
+  limits:
+    cpu: '1000m'
+    memory: '1Gi'
+
+ingress:
+  type: "internal"
+  internal:
+    healthcheck: /healthcheck
+
+redis:
+  host: 
+  port: 6379
+  password:
+  db: 9
+
+jira:
+  client_id: ""
+  client_secret: ""
+  site: "https://api.atlassian.com"

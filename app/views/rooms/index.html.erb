@@ -1,0 +1,43 @@
+<h1 class="text-3xl font-bold mb-8">Scrum Poker</h1>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+  <div class="bg-white p-6 rounded-lg shadow">
+    <h2 class="text-xl font-semibold mb-4">Join a Room</h2>
+    <%= form_tag join_rooms_path, class: "space-y-4" do %>
+      <div>
+        <%= label_tag :join_code, "Room Code", class: "block text-sm font-medium text-gray-700" %>
+        <%= text_field_tag :join_code, nil, 
+            class: "mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500",
+            placeholder: "Enter room code" %>
+      </div>
+      <%= submit_tag "Join Room", 
+          class: "w-full bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+    <% end %>
+  </div>
+
+  <div class="bg-white p-6 rounded-lg shadow">
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-xl font-semibold">Your Rooms</h2>
+      <%= link_to "New Room", new_room_path, 
+          class: "bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2" %>
+    </div>
+
+    <div class="space-y-4">
+      <% @rooms.each do |room| %>
+        <%= link_to room_path(room), class: "block p-4 border rounded-lg hover:border-indigo-500 transition-colors" do %>
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="font-medium text-gray-900"><%= room.name %></h3>
+              <p class="text-sm text-gray-500">Code: <%= room.join_code %></p>
+            </div>
+            <span class="text-indigo-600">&rarr;</span>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if @rooms.empty? %>
+        <p class="text-gray-500 text-center py-4">No rooms created yet</p>
+      <% end %>
+    </div>
+  </div>
+</div>

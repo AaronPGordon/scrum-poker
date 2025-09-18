@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  user: one
+  access_token: MyString
+  refresh_token: MyString
+  token_expires_at: 2025-09-17 12:23:08
+  account_id: MyString
+
+two:
+  user: two
+  access_token: MyString
+  refresh_token: MyString
+  token_expires_at: 2025-09-17 12:23:08
+  account_id: MyString

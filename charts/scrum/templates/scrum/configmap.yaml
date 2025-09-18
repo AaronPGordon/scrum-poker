@@ -1,0 +1,28 @@
+# This is the version that should be used after a complete move to atomic deployments
+# When no other services depend on the existance of this configmap.
+kind: ConfigMap
+apiVersion: v1
+metadata:
+  name:  {{ .Values.name }}
+data:
+  DATABASE_URL: {{ printf "postgres://%s:%s@%s/%s" .Values.postgres.user .Values.postgres.password .Values.postgres.host .Values.postgres.database }}
+  RAILS_CONFIGURED_HOSTS: "{{ .Values.name }},{{ include "actHelperLibrary.urlHelper" ( dict "name" .Values.name "Values" .Values ) }},{{ .Values.name }}.{{ .Release.Namespace }}.svc.cluster.local"
+
+  URL: https://{{ .Values.name }}.{{ .Release.Namespace }}.svc.cluster.local
+  PORT: {{ .Values.port | quote }}
+  USE_TLS: "true"
+  TLS_PRIVATE_KEY_PATH: "/tls/tls.key"
+  TLS_CERT_PATH: "/tls/tls.crt"
+  
+  REDIS_HOST: {{ .Values.redis.host | quote }}
+  REDIS_PORT: {{ .Values.redis.port | quote }}
+  REDIS_PASSWORD: {{ .Values.redis.password | quote }}
+  REDIS_DB: {{ .Values.redis.db | quote }}
+  REDIS_URL: {{ .Values.redis.url | quote }}
+  
+  JIRA_CLIENT_ID: {{ .Values.jira.client_id | quote }}
+  JIRA_CLIENT_SECRET: {{ .Values.jira.client_secret | quote }}
+  JIRA_SITE: {{ .Values.jira.site | quote }}
+
+  RAILS_ENV: {{ if (eq .Values.global.environment "staging") }} "production" {{ else }} {{ .Values.global.environment }} {{ end }}
+  SECRET_KEY_BASE: {{ .Values.secret_key_base }}

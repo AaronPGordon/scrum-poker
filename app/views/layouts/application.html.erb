@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Scrum Poker</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="session-id" content="<%= session.id %>">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
+    <%= javascript_include_tag "application", "data-turbo-track": "reload", defer: true %>
+  </head>
+
+  <body class="bg-gray-50 min-h-screen">
+    <!-- Universal Header -->
+    <header class="bg-white shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between items-center h-16">
+          <div class="flex items-center">
+            <%= link_to root_path, class: "flex items-center space-x-2 text-indigo-600 hover:text-indigo-800" do %>
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+              </svg>
+              <span class="text-xl font-bold">Scrum Poker</span>
+            <% end %>
+          </div>
+          <div class="flex items-center space-x-4">
+            <%= link_to "Welcome", root_path, class: "text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium" %>
+            <% if jira_authenticated? %>
+              <%= link_to "My Rooms", rooms_path, class: "text-gray-600 hover:text-gray-900 px-3 py-2 rounded-md text-sm font-medium" %>
+            <% end %>
+            <% if jira_authenticated? %>
+              <div class="flex items-center space-x-2">
+                <div class="relative" data-controller="dropdown">
+                  <button type="button" 
+                          data-action="dropdown#toggle"
+                          class="inline-flex items-center px-3 py-1 rounded-md bg-green-100 text-green-800 hover:bg-green-200">
+                    <svg class="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                    </svg>
+                    <%= current_user.jira_connection.email || current_user.jira_connection.account_id %>
+                    <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
+                  
+                  <div data-dropdown-target="menu"
+                       class="hidden absolute right-0 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
+                    <div class="py-1">
+                      <%= button_to logout_path,
+                          method: :delete,
+                          class: "block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" do %>
+                        Log Out
+                      <% end %>
+                      <%= button_to disconnect_path,
+                          method: :delete,
+                          class: "block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100",
+                          data: { confirm: "Are you sure you want to disconnect from Jira? You'll need to reconnect to use this app." } do %>
+                        Disconnect Jira
+                      <% end %>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            <% else %>
+              <%= link_to auth_atlassian_path, class: "inline-flex items-center px-3 py-1 rounded-md bg-blue-100 text-blue-800 hover:bg-blue-200" do %>
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                </svg>
+                Log in with Jira
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Flash Messages -->
+    <% if notice %>
+      <div class="bg-green-50 p-4">
+        <div class="max-w-7xl mx-auto">
+          <p class="text-green-800"><%= notice %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <% if alert %>
+      <div class="bg-red-50 p-4">
+        <div class="max-w-7xl mx-auto">
+          <p class="text-red-800"><%= alert %></p>
+        </div>
+      </div>
+    <% end %>
+
+    <main class="container mx-auto px-4 py-8">
+      <%= yield %>
+    </main>
+  </body>
+</html>
