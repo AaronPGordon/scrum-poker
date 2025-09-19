@@ -1,7 +1,8 @@
 class RoomsController < ApplicationController
   before_action :set_room, only: [:show, :update, :close, :update_story_points]
-  # Only skip Jira auth for the OAuth process
+  # Only skip Jira auth for the OAuth process and search
   skip_before_action :require_jira_auth, only: []
+  protect_from_forgery except: :search_tickets
   
   def index
     @rooms = Room.active.where(host_id: session.id.to_s)
@@ -73,6 +74,19 @@ class RoomsController < ApplicationController
     end
   rescue => e
     Rails.logger.error "Failed to update story points: #{e.message}"
+    head :unprocessable_content
+  end
+
+  def search_tickets
+    return head :unprocessable_content unless current_user&.jira_connection
+    return head :bad_request if params[:query].blank?
+
+    jira_service = JiraService.new(current_user.jira_connection)
+    issues = jira_service.search_issues(params[:query])
+    
+    render json: issues
+  rescue => e
+    Rails.logger.error "Failed to search tickets: #{e.message}"
     head :unprocessable_content
   end
 

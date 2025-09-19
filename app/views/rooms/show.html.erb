@@ -100,14 +100,21 @@
     <div class="bg-white p-6 rounded-lg shadow-xl max-w-lg w-full mx-4">
       <h3 class="text-lg font-medium mb-4">Add New Ticket</h3>
       <form data-action="room#submitTicket" class="space-y-4">
-        <div>
+        <div class="relative">
           <label class="block text-sm font-medium text-gray-700">Title</label>
           <input type="text" name="title" required
-                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                 data-room-target="ticketTitle"
+                 data-action="input->room#searchTickets"
+                 class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                 placeholder="Start typing to search Jira tickets...">
+          <div data-room-target="searchResults" 
+               class="hidden absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base overflow-auto focus:outline-none sm:text-sm">
+          </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Jira Link</label>
           <input type="url" name="jiraLink" required
+                 data-room-target="ticketLink"
                  class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
         </div>
         <div class="flex justify-end space-x-4">

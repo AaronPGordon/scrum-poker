@@ -15,6 +15,7 @@ Rails.application.routes.draw do
     end
     collection do
       post 'join'
+      get 'search_tickets'
     end
   end
 

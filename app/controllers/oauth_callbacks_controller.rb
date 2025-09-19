@@ -19,7 +19,7 @@ class OauthCallbacksController < ApplicationController
       prompt: current_user&.jira_connection&.consent_granted? ? nil : 'consent',  # Only show consent screen if not previously granted
       login_hint: 'jira.atlassian.com',
       product: 'jira',
-      scope: 'read:me read:jira-work offline_access',  # Removed write:jira-work as it's not needed for story point viewing
+      scope: 'read:me read:jira-work write:jira-work offline_access',  # Added write:jira-work for story point updates
       redirect_uri: "#{request.base_url}/auth/atlassian/callback",
       state: SecureRandom.hex(24)
     ), allow_other_host: true

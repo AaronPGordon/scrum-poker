@@ -6,6 +6,9 @@ export default class extends Controller {
     "ticketDisplay",
     "ticketContent",
     "ticketModal",
+    "searchResults",
+    "ticketTitle",
+    "ticketLink",
     "estimateButtons",
       "participants",
       "revealBtn",
@@ -53,6 +56,67 @@ export default class extends Controller {
   hideTicketForm(event) {
     event.preventDefault()
     this.ticketModalTarget.classList.add('hidden')
+    this.resetTicketForm()
+  }
+
+  resetTicketForm() {
+    this.ticketTitleTarget.value = ''
+    this.ticketLinkTarget.value = ''
+    this.searchResultsTarget.innerHTML = ''
+    this.searchResultsTarget.classList.add('hidden')
+  }
+
+  async searchTickets(event) {
+    const query = event.target.value.trim()
+    
+    if (query.length < 2) {
+      this.searchResultsTarget.innerHTML = ''
+      this.searchResultsTarget.classList.add('hidden')
+      return
+    }
+
+    try {
+      const response = await fetch(`/rooms/search_tickets?query=${encodeURIComponent(query)}`, {
+        headers: {
+          'X-CSRF-Token': document.querySelector('meta[name="csrf-token"]').content
+        }
+      })
+      if (!response.ok) throw new Error('Search failed')
+      
+      const issues = await response.json()
+      
+      if (issues.length === 0) {
+        this.searchResultsTarget.innerHTML = '<div class="px-4 py-2 text-sm text-gray-700">No tickets found</div>'
+      } else {
+        this.searchResultsTarget.innerHTML = issues.map(issue => `
+          <div class="ticket-result cursor-pointer px-4 py-2 hover:bg-gray-100" 
+               data-action="click->room#selectTicket"
+               data-key="${issue.key}"
+               data-summary="${issue.summary}"
+               data-url="${issue.url}">
+            <div class="font-medium">${issue.key}</div>
+            <div class="text-sm text-gray-600">${issue.summary}</div>
+          </div>
+        `).join('')
+      }
+      
+      this.searchResultsTarget.classList.remove('hidden')
+    } catch (error) {
+      console.error('Error searching tickets:', error)
+      this.searchResultsTarget.innerHTML = '<div class="px-4 py-2 text-sm text-red-600">Error searching tickets</div>'
+    }
+  }
+
+  selectTicket(event) {
+    const ticketElement = event.target.closest('.ticket-result')
+    const key = ticketElement.dataset.key
+    const summary = ticketElement.dataset.summary
+    const url = ticketElement.dataset.url
+    
+    this.ticketTitleTarget.value = `${key}: ${summary}`
+    this.ticketLinkTarget.value = url
+    
+    this.searchResultsTarget.classList.add('hidden')
   }
 
   submitTicket(event) {

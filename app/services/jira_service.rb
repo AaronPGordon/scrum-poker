@@ -7,19 +7,82 @@ class JiraService
     @client = setup_client
   end
 
+  def get_cloud_id
+    response = @client.get('oauth/token/accessible-resources') do |req|
+      req.headers['Authorization'] = "Bearer #{@connection.access_token}"
+      req.headers['Accept'] = 'application/json'
+    end
+    
+    Rails.logger.info "Cloud response: #{response.body}"
+    response.body.first['id']
+  end
+
+  def get_cloud_url
+    response = @client.get('oauth/token/accessible-resources') do |req|
+      req.headers['Authorization'] = "Bearer #{@connection.access_token}"
+      req.headers['Accept'] = 'application/json'
+    end
+    
+    Rails.logger.info "Cloud response: #{response.body}"
+    response.body.first['url']
+  end
+
+  def search_issues(query, max_results = 5)
+    retries = 0
+    begin
+      refresh_token_if_needed
+      cloud_id = get_cloud_id
+      cloud_url = get_cloud_url
+      
+      response = @client.get("ex/jira/#{cloud_id}/rest/api/3/issue/picker") do |req|
+        req.headers['Authorization'] = "Bearer #{@connection.access_token}"
+        req.headers['Accept'] = 'application/json'
+        req.params['query'] = query
+        req.params['currentJQL'] = ''
+        req.params['showSubTasks'] = true
+        req.params['showSubTaskParent'] = true
+        req.params['maxResults'] = max_results
+      end
+
+      Rails.logger.info "Search response status: #{response.status}"
+      
+      if response.status == 200
+        sections = response.body['sections'] || []
+        issues = []
+        
+        sections.each do |section|
+          next unless section['issues']
+          section['issues'].each do |issue|
+            issues << {
+              key: issue['key'],
+              summary: issue['summary'],
+              url: "#{cloud_url}/browse/#{issue['key']}"
+            }
+          end
+        end
+        
+        return issues
+      end
+      
+      []
+    rescue => e
+      Rails.logger.error "Error searching issues: #{e.message}"
+      Rails.logger.error "Error backtrace: #{e.backtrace.join("\n")}"
+      if retries < 2 && e.is_a?(OAuth2::Error)
+        retries += 1
+        @connection.refresh_access_token!
+        retry
+      else
+        raise e
+      end
+    end
+  end
+
   def update_story_points(issue_key, points)
     retries = 0
     begin
       refresh_token_if_needed
-      
-      # First, get the cloud ID
-      cloud_response = @client.get('oauth/token/accessible-resources') do |req|
-        req.headers['Authorization'] = "Bearer #{@connection.access_token}"
-        req.headers['Accept'] = 'application/json'
-      end
-
-      Rails.logger.info "Cloud response: #{cloud_response.body}"
-      cloud_id = cloud_response.body.first['id']
+      cloud_id = get_cloud_id
       
       # Then update the story points
       response = @client.put do |req|
